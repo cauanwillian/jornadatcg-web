@@ -223,6 +223,20 @@ describe("Card API helpers", () => {
       await searchExternalCards({ name: "Pikachu" }, controller()),
     ).toEqual([]);
   });
+  it("accepts promotional results without a printed collection total", async () => {
+    const promo = {
+      ...external(),
+      number: "MEP",
+      set: {
+        ...external().set,
+        printedTotal: null,
+      },
+    };
+    vi.mocked(authorized).mockResolvedValue([promo]);
+    expect(
+      await searchExternalCards({ name: "Pikachu" }, controller()),
+    ).toEqual([promo]);
+  });
   it("does not impose an invented external result limit", async () => {
     const rows = Array.from({ length: 125 }, (_, index) => ({
       ...external(),
@@ -346,7 +360,7 @@ describe("Card API helpers", () => {
     {},
     { data: [external()] },
     [null],
-    [{ ...external(), set: { ...external().set, printedTotal: null } }],
+    [{ ...external(), set: { ...external().set, printedTotal: 0 } }],
     [{ ...external(), name: " " }],
     [external(), external()],
   ])("rejects invalid external response shapes", async (value) => {

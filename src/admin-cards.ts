@@ -5,7 +5,7 @@ export interface ExternalCard {
   externalId: string;
   name: string;
   number: string;
-  set: { externalId: string; name: string; printedTotal: number };
+  set: { externalId: string; name: string; printedTotal: number | null };
   rarity: string | null;
   artist: string | null;
   images: { small: string | null; large: string | null };
@@ -133,7 +133,7 @@ function external(value: unknown): ExternalCard {
     !object(value.set) ||
     !text(value.set.externalId) ||
     !text(value.set.name) ||
-    !integer(value.set.printedTotal, 1)
+    !(value.set.printedTotal === null || integer(value.set.printedTotal, 1))
   )
     invalid();
   return {
