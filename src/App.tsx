@@ -4,6 +4,7 @@ import { api, imageUrl, money } from "./api";
 import type { Product, Banner, Filters } from "./api";
 import "./App.css";
 import { AccountActions, AddButton } from "./Shop";
+import { languageAbbreviation } from "./product-labels";
 type Page = {
   data: Product[];
   pagination: { total: number; hasMore: boolean };
@@ -57,14 +58,17 @@ function ProductCard({
         <div className="card-art">
           <CardImage product={product} />
         </div>
-        <h3>{product.card.name}</h3>
-        <p className="set-name">
-          {product.card.set.name} · {product.card.number}
-        </p>
+        <h3>
+          <span className="product-name">{product.card.name}</span>
+          <span className="product-number"> · {product.card.number}</span>
+        </h3>
+        <p className="set-name">{product.card.set.name}</p>
       </button>
       <div className="tags">
         <span>{product.condition.name}</span>
-        <span>{product.language.name}</span>
+        <span title={product.language.name}>
+          {languageAbbreviation(product.language)}
+        </span>
       </div>
       <div className="price-row">
         <strong>{money(product.price)}</strong>
@@ -304,7 +308,6 @@ export default function App() {
   const banner = banners[slide % banners.length];
   return (
     <>
-      <div className="top-note">Sua próxima carta favorita está aqui.</div>
       <header>
         <div className="header-inner">
           <a className="brand" href="/" aria-label="HIKARI IMPORTADOS início">
@@ -325,7 +328,7 @@ export default function App() {
           >
             <input
               aria-label="Pesquisar cartas"
-              placeholder="Qual carta você está procurando?"
+              placeholder="Pesquisar"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -364,11 +367,11 @@ export default function App() {
               <div>
                 <p className="eyebrow">BEM-VINDO À HIKARI</p>
                 <h1>
-                  Cada carta,
+                  De colecionador
                   <br />
-                  uma nova história.
+                  para colecionador
                 </h1>
-                <p>Encontre a próxima peça da sua coleção.</p>
+                <p>Avulsas, graduadas, sleeves e mais!</p>
                 <a className="cream-button" href="#catalogo">
                   Explore o catálogo ↗
                 </a>
@@ -393,7 +396,7 @@ export default function App() {
           <section className="featured">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">ESCOLHAS DA LOJA</p>
+                <p className="eyebrow">Favoritas Hikari</p>
                 <h2>Em destaque</h2>
               </div>
               <a href="#catalogo">Ver todas as cartas ↗</a>

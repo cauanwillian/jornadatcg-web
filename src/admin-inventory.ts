@@ -9,7 +9,12 @@ interface NamedReference {
 export interface InventoryRow {
   id: string;
   active: boolean;
-  card: NamedReference & { number: string; set: NamedReference };
+  card: NamedReference & {
+    number: string;
+    set: NamedReference;
+    imageSmall?: string | null;
+    imageLarge?: string | null;
+  };
   category: NamedReference;
   condition: NamedReference;
   language: NamedReference;
@@ -167,6 +172,20 @@ function reference(value: unknown): NamedReference {
   if (!object(value) || !validId(value.id) || !text(value.name)) invalid();
   return { id: value.id, name: value.name };
 }
+function safeInventoryImage(value: unknown): string | null {
+  if (value == null) return null;
+  if (typeof value !== "string") invalid();
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol) &&
+      !url.username &&
+      !url.password
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+}
 function row(value: unknown): InventoryRow {
   if (
     !object(value) ||
@@ -201,6 +220,12 @@ function row(value: unknown): InventoryRow {
       ...card,
       number: value.card.number,
       set: reference(value.card.set),
+      ...(value.card.imageSmall === undefined
+        ? {}
+        : { imageSmall: safeInventoryImage(value.card.imageSmall) }),
+      ...(value.card.imageLarge === undefined
+        ? {}
+        : { imageLarge: safeInventoryImage(value.card.imageLarge) }),
     },
     category: reference(value.category),
     condition: reference(value.condition),

@@ -178,6 +178,17 @@ describe("Filtros de estoque administrativo", () => {
 });
 
 describe("Consulta e normalização de estoque", () => {
+  it("preserves valid card photos while rejecting executable image sources", async () => {
+    const payload = page();
+    payload.items[0].card.imageSmall = "https://images.example.com/pikachu.png";
+    payload.items[0].card.imageLarge = "javascript:alert(1)";
+    vi.mocked(authorized).mockResolvedValue(payload);
+    const result = await fetchInventory(defaults, 1, controller());
+    expect(result.items[0].card.imageSmall).toBe(
+      "https://images.example.com/pikachu.png",
+    );
+    expect(result.items[0].card.imageLarge).toBeNull();
+  });
   it("usa somente GET sem cache e preserva nomes literais na URL", async () => {
     const data = page([row()]);
     data.lowStockThreshold = 7;
@@ -238,7 +249,9 @@ describe("Consulta e normalização de estoque", () => {
     Object.assign(data.summary, { internalId: "PRIVATE" });
     vi.mocked(authorized).mockResolvedValue(data);
     const normalized = await fetchInventory(defaults, 1, controller());
-    expect(normalized).toEqual(page());
+    const expected = page();
+    expected.items[0].card.imageSmall = null;
+    expect(normalized).toEqual(expected);
     expect(JSON.stringify(normalized)).not.toContain("PRIVATE");
   });
   it("mantém o resumo do conjunto todo ao abrir a segunda página", async () => {

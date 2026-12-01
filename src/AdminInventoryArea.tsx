@@ -1,4 +1,4 @@
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import type {
   InventoryFilterDraft,
   InventoryRow,
@@ -6,6 +6,26 @@ import type {
 } from "./admin-inventory";
 import { useAdminInventory } from "./useAdminInventory";
 import type { InventoryCallbacks } from "./useAdminInventory";
+import { languageAbbreviation } from "./product-labels";
+
+function InventoryArt({ card }: { card: InventoryRow["card"] }) {
+  const [failed, setFailed] = useState(false);
+  const source = card.imageSmall || card.imageLarge;
+  return (
+    <div className="inventory-card-art">
+      {source && !failed ? (
+        <img
+          src={source}
+          alt={card.name}
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <span>Imagem indisponível</span>
+      )}
+    </div>
+  );
+}
 
 function Summary({ value }: { value: InventorySummary }) {
   return (
@@ -51,15 +71,24 @@ function ProductRow({
   return (
     <li className="inventory-row">
       <article aria-label={`Estoque de ${product.card.name}`}>
+        <InventoryArt
+          key={
+            product.card.imageSmall ||
+            product.card.imageLarge ||
+            product.card.id
+          }
+          card={product.card}
+        />
         <div className="inventory-product-heading">
           <div>
-            <h4>{product.card.name}</h4>
-            <p>
-              {product.card.set.name} · {product.card.number}
-            </p>
+            <div className="inventory-card-title">
+              <h4>{product.card.name}</h4>
+              <span>· {product.card.number}</span>
+            </div>
+            <p>{product.card.set.name}</p>
             <small>
-              {product.condition.name} · {product.language.name} ·{" "}
-              {product.category.name}
+              {product.condition.name} ·{" "}
+              {languageAbbreviation(product.language)} · {product.category.name}
             </small>
             <div className="inventory-badges">
               <span>

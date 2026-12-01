@@ -131,6 +131,20 @@ afterEach(() => {
 });
 
 describe("Visão administrativa de estoque", () => {
+  it("shows card photos and keeps stock controls available when an image fails", async () => {
+    rows[0].card.imageSmall = "https://images.example.com/pikachu.png";
+    mount({ onOpenProduct: vi.fn() });
+    await ready();
+    const image = screen.getByRole("img", { name: "Pikachu 1" });
+    expect(image.getAttribute("src")).toBe(
+      "https://images.example.com/pikachu.png",
+    );
+    fireEvent.error(image);
+    expect(screen.getByText("Imagem indisponível")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Gerenciar produto Pikachu 1" }),
+    ).toBeTruthy();
+  });
   it("consulta saldos e resumo sem comandos ou chamadas ao provedor", async () => {
     mount();
     await ready();

@@ -34,6 +34,7 @@ import { AdminReferencesArea } from "./AdminReferencesArea";
 import { AdminCardsArea } from "./AdminCardsArea";
 import { AdminOrdersArea } from "./AdminOrdersArea";
 import { AdminInventoryArea } from "./AdminInventoryArea";
+import { PasswordField } from "./PasswordField";
 const StockMovementsArea = lazy(() =>
   import("./StockMovementsArea").then((module) => ({
     default: module.StockMovementsArea,
@@ -577,7 +578,8 @@ export function ShopProvider({
                 </p>
               )}
               <p className="muted">
-                Use sua conta HIKARI IMPORTADOS para guardar suas cartas no carrinho.
+                Use sua conta HIKARI IMPORTADOS para guardar suas cartas no
+                carrinho.
               </p>
               <label>
                 E-mail
@@ -590,17 +592,13 @@ export function ShopProvider({
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </label>
-              <label>
-                Senha
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  disabled={busy}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </label>
+              <PasswordField
+                autoComplete="current-password"
+                required
+                disabled={busy}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
               <button className="primary" disabled={busy}>
                 {busy ? "Entrando…" : "Entrar"}
               </button>
@@ -1149,7 +1147,7 @@ export function AddButton({
   const shop = useShop();
   return (
     <button
-      className="outline"
+      className="outline cart-add"
       disabled={
         !available || shop.busy || !Number.isInteger(quantity) || quantity < 1
       }

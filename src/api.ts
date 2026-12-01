@@ -14,7 +14,7 @@ export interface Product {
     set: { name: string };
   };
   condition: { name: string };
-  language: { name: string };
+  language: { name: string; code?: string };
 }
 export interface Banner {
   id: string;

@@ -86,6 +86,21 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe("Login and cart UI", () => {
+  it("shows and hides the password without submitting or changing the value", async () => {
+    renderShop();
+    fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    const input = screen.getByLabelText("Senha") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "local test password" } });
+    expect(input.type).toBe("password");
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar senha" }));
+    expect(input.type).toBe("text");
+    expect(input.value).toBe("local test password");
+    expect(session.login).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Ocultar senha" }));
+    expect(input.type).toBe("password");
+    expect(input.value).toBe("local test password");
+    expect(session.login).not.toHaveBeenCalled();
+  });
   async function openRegistration() {
     fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
     fireEvent.click(screen.getByRole("button", { name: "Criar conta" }));
